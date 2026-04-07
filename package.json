@@ -1,0 +1,26 @@
+{
+  "name": "vijay-grocery",
+  "version": "1.0.0",
+  "description": "A full-stack grocery eCommerce application built with Next.js, Express, and MySQL.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "install-all": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "create-admin": "npm run create-admin --prefix backend",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VishnuCraft/vijay-grocery.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/VishnuCraft/vijay-grocery/issues"
+  },
+  "homepage": "https://github.com/VishnuCraft/vijay-grocery#readme",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

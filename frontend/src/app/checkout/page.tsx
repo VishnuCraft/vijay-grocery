@@ -1,0 +1,235 @@
+'use client';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import { useAuth } from '@/context/AuthContext';
+import { useCart } from '@/context/CartContext';
+
+const CheckoutPage = () => {
+  const { user, loading } = useAuth();
+  const { cart, cartTotal, clearCart } = useCart();
+  const router = useRouter();
+
+  const [address, setAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('COD');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [couponCode, setCouponCode] = useState('');
+  const [discount, setDiscount] = useState(0);
+  const [appliedCoupon, setAppliedCoupon] = useState('');
+  const [couponMsg, setCouponMsg] = useState({ text: '', type: '' });
+
+  useEffect(() => {
+    if (!loading && !user) router.push('/login?redirect=/checkout');
+    if (!loading && cart.length === 0) router.push('/cart');
+  }, [user, loading, cart]);
+
+  const handleApplyCoupon = async () => {
+    if (!couponCode) return;
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/coupons/validate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${user?.token}`,
+        },
+        body: JSON.stringify({
+          code: couponCode,
+          cartItems: cart.map(item => ({ product_id: item.product_id, category_id: item.category_id })),
+          totalAmount: cartTotal
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setDiscount(data.discount);
+        setAppliedCoupon(data.code);
+        setCouponMsg({ text: data.message, type: 'success' });
+      } else {
+        setDiscount(0);
+        setAppliedCoupon('');
+        setCouponMsg({ text: data.message, type: 'error' });
+      }
+    } catch (err) {
+      setCouponMsg({ text: 'Error validating coupon', type: 'error' });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!address) return alert('Address is required');
+
+    setIsSubmitting(true);
+    try {
+      const orderItems = cart.map(item => ({
+        product_id: item.product_id,
+        variation_id: item.variation_id || null,
+        quantity: item.quantity,
+        price: item.price
+      }));
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/orders`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${user?.token}`,
+        },
+        body: JSON.stringify({
+          address,
+          payment_method: paymentMethod,
+          total_price: cartTotal - discount,
+          coupon_code: appliedCoupon,
+          discount_amount: discount,
+          items: orderItems
+        }),
+      });
+
+      if (res.ok) {
+        clearCart();
+        alert('Order placed successfully!');
+        router.push('/dashboard');
+      } else {
+        const data = await res.json();
+        alert(data.message || 'Failed to place order');
+      }
+    } catch (err) {
+      alert('Network error. Try again later.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (loading || !user) return <div className="text-center py-5">Loading...</div>;
+
+  return (
+    <>
+      <Header />
+      <main className="container checkout-main">
+        <h1 className="mb-2">Checkout</h1>
+        <div className="checkout-layout">
+          <form onSubmit={handleSubmit} className="checkout-form card">
+            <h3>Shipping Details</h3>
+            <div className="form-group mb-2">
+              <label>Delivery Address</label>
+              <textarea 
+                rows={4} 
+                value={address} 
+                onChange={(e) => setAddress(e.target.value)} 
+                required 
+                placeholder="Enter your full address with landmark"
+              />
+            </div>
+
+            <h3>Payment Method</h3>
+            <div className="payment-options mb-2">
+              <label className="radio-label">
+                <input 
+                  type="radio" 
+                  name="payment" 
+                  value="COD" 
+                  checked={paymentMethod === 'COD'} 
+                  onChange={() => setPaymentMethod('COD')} 
+                />
+                <span>Cash on Delivery (COD)</span>
+              </label>
+              <label className="radio-label">
+                <input 
+                  type="radio" 
+                  name="payment" 
+                  value="Online" 
+                  checked={paymentMethod === 'Online'} 
+                  onChange={() => setPaymentMethod('Online')} 
+                />
+                <span>Online Payment (Razorpay/Stripe)</span>
+              </label>
+            </div>
+
+            <div className="coupon-section mb-2">
+              <h4>Have a Coupon?</h4>
+              <div className="flex gap-1">
+                <input 
+                  type="text" 
+                  value={couponCode} 
+                  onChange={(e) => setCouponCode(e.target.value.toUpperCase())} 
+                  placeholder="Enter code"
+                  className="coupon-input"
+                  disabled={!!appliedCoupon}
+                />
+                <button 
+                  type="button" 
+                  onClick={handleApplyCoupon} 
+                  className="btn-outline"
+                  disabled={!!appliedCoupon || !couponCode}
+                >
+                  Apply
+                </button>
+              </div>
+              {couponMsg.text && (
+                <p className={`coupon-msg ${couponMsg.type}`}>{couponMsg.text}</p>
+              )}
+            </div>
+
+            <button type="submit" className="btn-primary w-100" disabled={isSubmitting}>
+              {isSubmitting ? 'Placing Order...' : `Pay & Place Order (₹${(cartTotal - discount).toFixed(2)})`}
+            </button>
+          </form>
+
+          <div className="order-summary-sidebar">
+            <div className="card">
+              <h3>Order Items</h3>
+              <div className="mini-cart">
+                {cart.map(item => (
+                  <div key={item.cart_id} className="mini-item">
+                    <span>{item.name} x {item.quantity}</span>
+                    <span>₹{(item.price * item.quantity).toFixed(2)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="summary-row">
+                <span>Subtotal</span>
+                <span>₹{cartTotal.toFixed(2)}</span>
+              </div>
+              {discount > 0 && (
+                <div className="summary-row discount">
+                  <span>Discount ({appliedCoupon})</span>
+                  <span>-₹{discount.toFixed(2)}</span>
+                </div>
+              )}
+              <hr />
+              <div className="summary-row total">
+                <span>Payable Amount</span>
+                <span>₹{(cartTotal - discount).toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+
+      <style jsx>{`
+        .checkout-main { padding: 3rem 0; min-height: 80vh; }
+        .checkout-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.5rem; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: var(--shadow); }
+        h3 { margin-bottom: 1.5rem; color: var(--text-main); border-bottom: 2px solid #f0f0f0; padding-bottom: 0.5rem; }
+        .radio-label { display: flex; align-items: center; gap: 0.8rem; padding: 1rem; border: 1px solid #eee; border-radius: 8px; cursor: pointer; margin-bottom: 1rem; transition: var(--transition); }
+        .radio-label:hover { border-color: var(--primary); background: #f9fffb; }
+        .radio-label input { width: auto; }
+        .mini-cart { margin-bottom: 1rem; }
+        .mini-item { display: flex; justify-content: space-between; font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.8rem; }
+        .summary-row.total { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; margin-top: 1rem; color: var(--primary); }
+        .coupon-section { border-top: 1px solid #eee; padding-top: 1.5rem; }
+        .coupon-input { flex: 1; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; }
+        .coupon-msg { font-size: 0.85rem; margin-top: 0.5rem; font-weight: 600; }
+        .coupon-msg.success { color: var(--primary); }
+        .coupon-msg.error { color: var(--error); }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--text-muted); }
+        .summary-row.discount { color: var(--primary); font-weight: 600; }
+        .flex { display: flex; }
+        .gap-1 { gap: 1rem; }
+        .w-100 { width: 100%; }
+        @media (max-width: 900px) { .checkout-layout { grid-template-columns: 1fr; } }
+      `}</style>
+    </>
+  );
+};
+
+export default CheckoutPage;

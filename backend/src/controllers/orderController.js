@@ -1,0 +1,141 @@
+const pool = require('../config/db');
+
+// @desc    Create new order
+// @route   POST /api/orders
+// @access  Private
+const createOrder = async (req, res) => {
+    const { address, payment_method, total_price, items, coupon_code, discount_amount } = req.body;
+
+    if (!items || items.length === 0) {
+        return res.status(400).json({ message: 'No order items' });
+    }
+
+    const connection = await pool.getConnection();
+    try {
+        await connection.beginTransaction();
+
+        // 1. Create Order
+        const [orderResult] = await connection.execute(
+            'INSERT INTO orders (user_id, total_price, address, payment_method, coupon_code, discount_amount) VALUES (?, ?, ?, ?, ?, ?)',
+            [req.user.id, total_price, address, payment_method, coupon_code || null, discount_amount || 0]
+        );
+        const orderId = orderResult.insertId;
+
+        // 2. Create Order Items
+        for (const item of items) {
+            const pid = item.product_id;
+            const vid = item.variation_id || null;
+            const qty = item.quantity || 1;
+            const prc = item.price || 0;
+
+            await connection.execute(
+                'INSERT INTO order_items (order_id, product_id, variation_id, quantity, price) VALUES (?, ?, ?, ?, ?)',
+                [orderId, pid, vid, qty, prc]
+            );
+            
+            // Optional: Decrease stock
+            if (item.variation_id) {
+                await connection.execute(
+                    'UPDATE product_variations SET stock = stock - ? WHERE id = ?',
+                    [item.quantity, item.variation_id]
+                );
+            } else {
+                await connection.execute(
+                    'UPDATE products SET stock = stock - ? WHERE id = ?',
+                    [item.quantity, item.product_id]
+                );
+            }
+        }
+
+        // 3. Clear Cart
+        await connection.execute('DELETE FROM carts WHERE user_id = ?', [req.user.id]);
+
+        await connection.commit();
+        res.status(201).json({ id: orderId, message: 'Order placed successfully' });
+    } catch (error) {
+        await connection.rollback();
+        console.error(error);
+        res.status(500).json({ message: 'Server error during checkout' });
+    } finally {
+        connection.release();
+    }
+};
+
+// @desc    Get user orders
+// @route   GET /api/orders/my-orders
+// @access  Private
+const getMyOrders = async (req, res) => {
+    try {
+        const [rows] = await pool.execute(
+            'SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC',
+            [req.user.id]
+        );
+        res.json(rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+// @desc    Get order by ID
+// @route   GET /api/orders/:id
+// @access  Private
+const getOrderById = async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [orders] = await pool.execute('SELECT * FROM orders WHERE id = ?', [id]);
+        if (orders.length === 0) {
+            return res.status(404).json({ message: 'Order not found' });
+        }
+        
+        const order = orders[0];
+        
+        // Check if user is owner or admin
+        // if (order.user_id !== req.user.id && !req.admin) {
+        //     return res.status(403).json({ message: 'Not authorized' });
+        // }
+
+        const [items] = await pool.execute(
+            'SELECT oi.*, p.name, p.image FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = ?',
+            [id]
+        );
+        
+        res.json({ ...order, items });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+// @desc    Get all orders (Admin Only)
+// @route   GET /api/orders
+// @access  Private/Admin
+const getAllOrders = async (req, res) => {
+    try {
+        const [rows] = await pool.execute(
+            'SELECT o.*, u.name as user_name FROM orders o JOIN users u ON o.user_id = u.id ORDER BY o.created_at DESC'
+        );
+        res.json(rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+// @desc    Update order status (Admin Only)
+// @route   PUT /api/orders/:id/status
+// @access  Private/Admin
+const updateOrderStatus = async (req, res) => {
+    const { status } = req.body;
+    const { id } = req.params;
+
+    try {
+        await pool.execute('UPDATE orders SET status = ? WHERE id = ?', [status, id]);
+        res.json({ message: 'Order status updated' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+module.exports = { createOrder, getMyOrders, getOrderById, getAllOrders, updateOrderStatus };
