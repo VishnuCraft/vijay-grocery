@@ -52,7 +52,7 @@ const SearchResults = () => {
                 <p>Try searching for something else like "Rice" or "Milk"</p>
               </div>
             ) : (
-              <div className="product-grid">
+              <div className="grid grid-4 py-2">
                 {products.map((product: any) => (
                   <ProductCard 
                     key={product.id} 
@@ -69,15 +69,18 @@ const SearchResults = () => {
 
       <style jsx>{`
         .search-page { min-height: 100vh; background: #fdfdfd; }
-        .search-info h2 { color: var(--text-main); font-weight: 800; margin-bottom: 0.2rem; }
+        .search-info { border-left: 4px solid var(--primary); padding-left: 1.5rem; margin-top: 2rem; }
+        .search-info h2 { color: var(--text-main); font-weight: 800; margin-bottom: 0.2rem; font-size: 1.8rem; }
         .search-info p { color: var(--text-muted); font-size: 0.95rem; }
-        .product-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-          gap: 2rem;
-        }
-        .loader { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; animate: spin 1s linear infinite; margin: 0 auto 1rem; }
+        
+        .loader { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+          .search-info { padding-left: 1rem; margin-top: 1rem; }
+          .search-info h2 { font-size: 1.4rem; }
+          .py-4 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+        }
       `}</style>
     </div>
   );

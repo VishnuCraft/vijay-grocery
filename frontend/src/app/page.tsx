@@ -122,20 +122,35 @@ export default function Home() {
           border-radius: 20px;
           margin: 2rem 0;
           gap: 2rem;
+          overflow: hidden;
         }
-        .hero-content { flex: 1; }
+        .hero-content { flex: 1; z-index: 2; }
         .hero-content h1 { font-size: 3.5rem; line-height: 1.1; color: var(--text-main); margin-bottom: 1.5rem; }
         .hero-content span { color: var(--primary); }
-        .hero-content p { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem; }
+        .hero-content p { font-size: 1.15rem; color: var(--text-muted); margin-bottom: 2rem; max-width: 500px; }
         .hero-image { flex: 1; text-align: right; }
-        .hero-image img { width: 100%; border-radius: 15px; box-shadow: var(--shadow); }
+        .hero-image img { width: 100%; max-width: 500px; border-radius: 15px; box-shadow: var(--shadow); transition: transform 0.3s ease; }
+        .hero-image img:hover { transform: scale(1.02); }
+        
+        .section-header { margin-bottom: 2.5rem; border-left: 4px solid var(--primary); padding-left: 1.5rem; }
+        .section-header h2 { font-size: 2.2rem; color: var(--text-main); }
+        .section-header p { color: var(--text-muted); font-size: 1rem; }
+
         .inline-block { display: inline-block; }
-        .section-header { margin-bottom: 2rem; }
-        .section-header h2 { font-size: 2rem; color: var(--text-main); }
-        @media (max-width: 900px) {
-          .hero { flex-direction: column; padding: 2rem; text-align: center; }
-          .hero-content h1 { font-size: 2.5rem; }
-          .hero-image { text-align: center; }
+
+        @media (max-width: 1024px) {
+          .hero { padding: 3rem; }
+          .hero-content h1 { font-size: 2.8rem; }
+        }
+
+        @media (max-width: 768px) {
+          .hero { flex-direction: column; padding: 2.5rem 1.5rem; text-align: center; margin: 1rem 0; }
+          .hero-content h1 { font-size: 2.2rem; margin-bottom: 1rem; }
+          .hero-content p { font-size: 1rem; margin-bottom: 1.5rem; margin-left: auto; margin-right: auto; }
+          .hero-image { order: -1; width: 100%; text-align: center; }
+          .hero-image img { max-width: 100%; }
+          .section-header { padding-left: 1rem; margin-bottom: 1.5rem; }
+          .section-header h2 { font-size: 1.8rem; }
         }
       `}</style>
     </>

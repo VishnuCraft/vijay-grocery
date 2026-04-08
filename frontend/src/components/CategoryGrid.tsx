@@ -28,22 +28,31 @@ const CategoryGrid = ({ categories }: { categories: Category[] }) => {
       </div>
 
       <style jsx>{`
-        .category-section { padding: 3rem 0; }
-        .section-header { margin-bottom: 2rem; }
-        .section-header h2 { font-size: 2rem; color: var(--text-main); }
-        .section-header p { color: var(--text-muted); }
+        .category-section { padding: 2rem 0; }
+        .section-header { margin-bottom: 2rem; border-left: 4px solid var(--primary); padding-left: 1.2rem; }
+        .section-header h2 { font-size: 1.8rem; color: var(--text-main); }
+        .section-header p { color: var(--text-muted); font-size: 0.95rem; }
+        
         .category-card {
           background: white;
-          padding: 1.5rem;
+          padding: 1.2rem;
           border-radius: var(--border-radius);
           text-align: center;
           box-shadow: var(--shadow);
           transition: var(--transition);
+          border: 1px solid transparent;
         }
-        .category-card:hover { transform: scale(1.05); border: 1px solid var(--primary); }
-        .cat-image { height: 80px; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; }
+        .category-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+        .cat-image { height: 70px; margin-bottom: 0.8rem; display: flex; align-items: center; justify-content: center; }
         .cat-image img { height: 100%; object-fit: contain; }
-        .category-card h4 { color: var(--text-main); font-weight: 600; }
+        .category-card h4 { color: var(--text-main); font-weight: 700; font-size: 1rem; }
+
+        @media (max-width: 768px) {
+          .category-section { padding: 1.5rem 0; }
+          .section-header h2 { font-size: 1.5rem; }
+          .category-card { padding: 1rem; }
+          .cat-image { height: 60px; }
+        }
       `}</style>
     </section>
   );

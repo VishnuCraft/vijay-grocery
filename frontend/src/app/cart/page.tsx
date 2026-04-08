@@ -71,28 +71,46 @@ const CartPage = () => {
       <Footer />
 
       <style jsx>{`
-        .cart-main { padding: 3rem 0; min-height: 70vh; }
+        .cart-main { padding: 2rem 0; min-height: 70vh; }
         .card { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 1.5rem; }
-        .cart-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
-        .cart-item { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1rem; }
-        .item-img { width: 100px; height: 100px; background: #f9f9f9; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
-        .item-img img { max-width: 90%; max-height: 90%; object-fit: contain; }
+        .cart-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start; }
+        
+        .cart-item { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.2rem; position: relative; }
+        .item-img { width: 90px; height: 90px; background: #f9f9f9; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .item-img img { max-width: 85%; max-height: 85%; object-fit: contain; }
+        
         .item-info { flex-grow: 1; }
-        .item-info h3 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-        .item-price { color: var(--primary); font-weight: 700; margin-bottom: 1rem; }
-        .item-controls { display: flex; align-items: center; gap: 2rem; }
-        .qty-picker { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 6px; }
-        .qty-picker button { width: 30px; height: 30px; background: #f0f0f0; }
-        .qty-picker span { width: 40px; text-align: center; font-weight: 600; }
-        .remove-btn { color: var(--error); font-size: 0.85rem; font-weight: 600; }
-        .item-total { font-weight: 800; font-size: 1.1rem; }
+        .item-info h3 { font-size: 1.05rem; margin-bottom: 0.2rem; color: var(--text-main); }
+        .item-variation { font-size: 0.8rem; color: var(--primary); font-weight: 600; margin-bottom: 0.5rem; }
+        .item-price { color: var(--text-muted); font-weight: 500; font-size: 0.95rem; margin-bottom: 0.8rem; }
+        
+        .item-controls { display: flex; align-items: center; gap: 1.5rem; }
+        .qty-picker { display: flex; align-items: center; border: 1px solid #eee; border-radius: 20px; background: #f8f8f8; padding: 2px; }
+        .qty-picker button { width: 32px; height: 32px; background: white; border-radius: 50%; border: 1px solid #eee; font-weight: bold; }
+        .qty-picker span { width: 35px; text-align: center; font-weight: 700; }
+        .remove-btn { color: var(--error); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; background: none; }
+        
+        .item-total { font-weight: 800; font-size: 1.15rem; color: var(--text-main); }
+
+        .cart-summary { position: sticky; top: 100px; }
+        .cart-summary h3 { margin-bottom: 1.5rem; border-bottom: 1px solid #f0f0f0; padding-bottom: 0.8rem; }
         .summary-row { display: flex; justify-content: space-between; margin-bottom: 1rem; color: var(--text-muted); }
-        .summary-row.total { font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-top: 1rem; }
+        .summary-row.total { font-size: 1.4rem; font-weight: 800; color: var(--primary); margin-top: 1rem; }
         .free { color: var(--primary); font-weight: 700; }
-        .w-100 { width: 100%; display: block; }
-        .block { display: block; }
-        .inline-block { display: inline-block; }
-        @media (max-width: 900px) { .cart-layout { grid-template-columns: 1fr; } }
+        
+        @media (max-width: 900px) {
+          .cart-layout { grid-template-columns: 1fr; gap: 1.5rem; }
+          .cart-main { padding-top: 1.5rem; }
+          .cart-main h1 { font-size: 1.8rem; }
+        }
+
+        @media (max-width: 600px) {
+          .cart-item { flex-wrap: wrap; gap: 1rem; padding: 1.2rem; }
+          .item-img { width: 70px; height: 70px; }
+          .item-total { width: 100%; text-align: right; border-top: 1px solid #f5f5f5; padding-top: 0.8rem; margin-top: 0.5rem; }
+          .item-info { width: calc(100% - 85px); }
+          .item-controls { width: 100%; justify-content: space-between; }
+        }
       `}</style>
     </>
   );

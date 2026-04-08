@@ -104,11 +104,26 @@ const CategoryPage = ({ params }: { params: Promise<{ id: string }> }) => {
       <Footer />
 
       <style jsx>{`
-        .category-main { padding: 3rem 0; min-height: 70vh; }
-        .category-header { margin-bottom: 3rem; background: var(--white); padding: 2.5rem; border-radius: 15px; box-shadow: var(--shadow); border-left: 5px solid var(--primary); }
+        .category-main { padding: 2rem 0; min-height: 70vh; }
+        .category-header { 
+          margin-bottom: 2.5rem; 
+          background: var(--white); 
+          padding: 2.5rem; 
+          border-radius: 15px; 
+          box-shadow: var(--shadow); 
+          border-left: 5px solid var(--primary); 
+        }
         .category-header h1 { font-size: 2.5rem; color: var(--text-main); margin-bottom: 0.5rem; }
         .category-header p { color: var(--text-muted); font-size: 1.1rem; }
         .no-products { text-align: center; padding: 5rem 0; color: var(--text-muted); }
+
+        @media (max-width: 768px) {
+          .category-main { padding: 1.5rem 0; }
+          .category-header { padding: 1.5rem; margin-bottom: 1.5rem; border-left-width: 4px; }
+          .category-header h1 { font-size: 1.8rem; }
+          .category-header p { font-size: 0.95rem; }
+          .no-products { padding: 3rem 0; }
+        }
       `}</style>
     </>
   );

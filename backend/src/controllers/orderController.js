@@ -4,7 +4,7 @@ const pool = require('../config/db');
 // @route   POST /api/orders
 // @access  Private
 const createOrder = async (req, res) => {
-    const { address, payment_method, total_price, items, coupon_code, discount_amount } = req.body;
+    const { address, payment_method, total_price, items, coupon_code, discount_amount, latitude, longitude } = req.body;
 
     if (!items || items.length === 0) {
         return res.status(400).json({ message: 'No order items' });
@@ -16,8 +16,8 @@ const createOrder = async (req, res) => {
 
         // 1. Create Order
         const [orderResult] = await connection.execute(
-            'INSERT INTO orders (user_id, total_price, address, payment_method, coupon_code, discount_amount) VALUES (?, ?, ?, ?, ?, ?)',
-            [req.user.id, total_price, address, payment_method, coupon_code || null, discount_amount || 0]
+            'INSERT INTO orders (user_id, total_price, address, payment_method, coupon_code, discount_amount, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [req.user.id, total_price, address, payment_method, coupon_code || null, discount_amount || 0, latitude || null, longitude || null]
         );
         const orderId = orderResult.insertId;
 

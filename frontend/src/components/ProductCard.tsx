@@ -96,8 +96,9 @@ const ProductCard = ({
           flex-direction: column;
           position: relative;
           border: 1px solid #f0f0f0;
+          height: 100%;
         }
-        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+        .product-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
         
         .wishlist-toggle {
           position: absolute;
@@ -117,8 +118,8 @@ const ProductCard = ({
         }
 
         .product-image {
-          height: 180px;
-          padding: 1rem;
+          height: 160px;
+          padding: 0.8rem;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -126,20 +127,29 @@ const ProductCard = ({
         }
         .product-image img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-        .product-info { padding: 1.2rem; display: flex; flex-direction: column; flex-grow: 1; }
-        .category-tag { font-size: 0.7rem; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 0.5rem; letter-spacing: 0.5px; }
-        .product-info h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.8rem; color: var(--text-main); height: 2.6rem; overflow: hidden; }
+        .product-info { padding: 1rem; display: flex; flex-direction: column; flex-grow: 1; }
+        .category-tag { font-size: 0.65rem; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .product-info h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.6rem; color: var(--text-main); height: 2.5rem; overflow: hidden; line-height: 1.3; }
 
-        .variation-selector select { width: 100%; padding: 0.4rem; border-radius: 6px; border: 1px solid #eee; margin-bottom: 1rem; font-size: 0.85rem; outline: none; }
+        .variation-selector select { width: 100%; padding: 0.5rem; border-radius: 6px; border: 1px solid #eee; margin-bottom: 0.8rem; font-size: 0.8rem; outline: none; background: #fff; }
 
-        .quantity-control { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; background: #f8f8f8; width: fit-content; border-radius: 20px; padding: 2px; }
-        .quantity-control button { width: 28px; height: 28px; border-radius: 50%; background: white; border: 1px solid #eee; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .quantity-control { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; background: #f5f5f5; width: fit-content; border-radius: 20px; padding: 3px; }
+        .quantity-control button { width: 32px; height: 32px; border-radius: 50%; background: white; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.1rem; }
         .quantity-control span { font-weight: 700; min-width: 20px; text-align: center; }
 
-        .product-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
-        .price { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
-        .add-btn { background: var(--primary); color: white; padding: 0.6rem 1.2rem; font-weight: 700; border-radius: 8px; font-size: 0.9rem; }
+        .product-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 0.5rem; border-top: 1px solid #f9f9f9; }
+        .price { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+        .add-btn { background: var(--primary); color: white; padding: 0.6rem 1rem; font-weight: 700; border-radius: 8px; font-size: 0.85rem; }
         .add-btn:hover { background: #3d8f58; }
+
+        @media (max-width: 768px) {
+          .product-image { height: 140px; }
+          .product-info { padding: 0.8rem; }
+          .product-info h3 { font-size: 0.9rem; height: 2.4rem; }
+          .price { font-size: 1rem; }
+          .add-btn { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+          .quantity-control button { width: 30px; height: 30px; }
+        }
       `}</style>
     </div>
   );

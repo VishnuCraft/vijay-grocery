@@ -80,6 +80,8 @@ CREATE TABLE IF NOT EXISTS orders (
     payment_status ENUM('Pending', 'Completed', 'Failed') DEFAULT 'Pending',
     coupon_code VARCHAR(50) DEFAULT NULL,
     discount_amount DECIMAL(10, 2) DEFAULT 0,
+    latitude DECIMAL(10, 8) DEFAULT NULL,
+    longitude DECIMAL(11, 8) DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

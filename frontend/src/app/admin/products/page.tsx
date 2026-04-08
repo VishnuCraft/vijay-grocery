@@ -250,22 +250,36 @@ const AdminProducts = () => {
         .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
         .full-width { grid-column: span 2; }
+        
         .variations-section, .attributes-section { background: #f9f9f9; padding: 1.5rem; border-radius: 8px; border: 1px solid #eee; margin-top: 1rem; }
-        .variation-row input, .attr-input input { padding: 0.5rem; border-radius: 6px; border: 1px solid #ddd; flex: 1; min-width: 0; }
-        .attr-tag { background: #fff; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; border: 1px solid var(--primary); color: var(--primary); }
-        .flex-between { display: flex; justify-content: space-between; }
-        .text-error { color: var(--error); font-size: 1.5rem; line-height: 1; margin-left: 0.5rem; }
-        .admin-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
-        .admin-table th, .admin-table td { text-align: left; padding: 1rem; border-bottom: 1px solid #eee; }
+        .variation-row { display: flex; gap: 0.8rem; margin-bottom: 0.8rem; }
+        .variation-row input, .attr-input input { padding: 0.6rem; border-radius: 6px; border: 1px solid #ddd; flex: 1; min-width: 0; font-size: 0.9rem; }
+        .attr-input { display: flex; gap: 0.8rem; margin-bottom: 1rem; }
+        
+        .attr-tag { background: #fff; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.8rem; border: 1px solid var(--primary); color: var(--primary); }
+        .flex-between { display: flex; justify-content: space-between; gap: 1rem; }
+        .text-error { color: var(--error); font-size: 1.2rem; background: none; }
+        
         .table-img { width: 40px; height: 40px; object-fit: contain; }
         .low-stock { color: var(--error); font-weight: 800; }
-        .edit-btn { color: var(--primary); font-weight: 700; margin-right: 1.5rem; background: none; }
+        .edit-btn { color: var(--primary); font-weight: 700; margin-right: 1.2rem; background: none; }
         .delete-btn { color: var(--error); font-weight: 700; background: none; }
+        
         .flex-start { display: flex; justify-content: flex-start; }
         .items-center { align-items: center; }
         .gap-1 { gap: 1rem; }
-        .preview-img { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
-        @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } }
+        .preview-img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
+
+        @media (max-width: 768px) {
+          .card { padding: 1.2rem; }
+          .grid-2 { grid-template-columns: 1fr; gap: 1rem; }
+          .full-width { grid-column: span 1; }
+          .variation-row { flex-wrap: wrap; }
+          .variation-row input { width: 45%; }
+          .variation-row input:first-child { width: 100%; }
+          .attr-input { flex-direction: column; }
+          .variations-section, .attributes-section { padding: 1rem; }
+        }
       `}</style>
     </div>
   );
