@@ -1,10 +1,11 @@
 const pool = require('../config/db');
+const { razorpay } = require('./paymentController');
 
 // @desc    Create new order
 // @route   POST /api/orders
 // @access  Private
 const createOrder = async (req, res) => {
-    const { address, payment_method, total_price, items, coupon_code, discount_amount, latitude, longitude } = req.body;
+    const { order_id, address, payment_method, total_price, items, coupon_code, discount_amount, latitude, longitude } = req.body;
 
     if (!items || items.length === 0) {
         return res.status(400).json({ message: 'No order items' });
@@ -14,44 +15,76 @@ const createOrder = async (req, res) => {
     try {
         await connection.beginTransaction();
 
-        // 1. Create Order
-        const [orderResult] = await connection.execute(
-            'INSERT INTO orders (user_id, total_price, address, payment_method, coupon_code, discount_amount, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [req.user.id, total_price, address, payment_method, coupon_code || null, discount_amount || 0, latitude || null, longitude || null]
-        );
-        const orderId = orderResult.insertId;
+        let orderId = order_id;
 
-        // 2. Create Order Items
-        for (const item of items) {
-            const pid = item.product_id;
-            const vid = item.variation_id || null;
-            const qty = item.quantity || 1;
-            const prc = item.price || 0;
-
+        if (orderId) {
+            // Update existing order (Retry scenario)
             await connection.execute(
-                'INSERT INTO order_items (order_id, product_id, variation_id, quantity, price) VALUES (?, ?, ?, ?, ?)',
-                [orderId, pid, vid, qty, prc]
+                'UPDATE orders SET total_price = ?, address = ?, payment_method = ?, coupon_code = ?, discount_amount = ?, latitude = ?, longitude = ? WHERE id = ?',
+                [total_price, address, payment_method, coupon_code || null, discount_amount || 0, latitude || null, longitude || null, orderId]
             );
-            
-            // Optional: Decrease stock
-            if (item.variation_id) {
+        } else {
+            // 1. Create Order
+            const [orderResult] = await connection.execute(
+                'INSERT INTO orders (user_id, total_price, address, payment_method, coupon_code, discount_amount, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                [req.user.id, total_price, address, payment_method, coupon_code || null, discount_amount || 0, latitude || null, longitude || null]
+            );
+            orderId = orderResult.insertId;
+
+            // 2. Create Order Items (Only for new orders)
+            for (const item of items) {
+                const pid = item.product_id;
+                const vid = item.variation_id || null;
+                const qty = item.quantity || 1;
+                const prc = item.price || 0;
+
                 await connection.execute(
-                    'UPDATE product_variations SET stock = stock - ? WHERE id = ?',
-                    [item.quantity, item.variation_id]
+                    'INSERT INTO order_items (order_id, product_id, variation_id, quantity, price) VALUES (?, ?, ?, ?, ?)',
+                    [orderId, pid, vid, qty, prc]
                 );
-            } else {
-                await connection.execute(
-                    'UPDATE products SET stock = stock - ? WHERE id = ?',
-                    [item.quantity, item.product_id]
-                );
+                
+                // Decrease stock
+                if (item.variation_id) {
+                    await connection.execute(
+                        'UPDATE product_variations SET stock = stock - ? WHERE id = ?',
+                        [item.quantity, item.variation_id]
+                    );
+                } else {
+                    await connection.execute(
+                        'UPDATE products SET stock = stock - ? WHERE id = ?',
+                        [item.quantity, item.product_id]
+                    );
+                }
             }
         }
 
-        // 3. Clear Cart
-        await connection.execute('DELETE FROM carts WHERE user_id = ?', [req.user.id]);
+        let razorpayOrder = null;
+        if (payment_method === 'Online') {
+            const options = {
+                amount: Math.round(total_price * 100), // amount in the smallest currency unit
+                currency: "INR",
+                receipt: `order_rcptid_${orderId}`
+            };
+            razorpayOrder = await razorpay.orders.create(options);
+            
+            // Save razorpay_order_id
+            await connection.execute(
+                'UPDATE orders SET razorpay_order_id = ? WHERE id = ?',
+                [razorpayOrder.id, orderId]
+            );
+        }
+
+        // 3. Clear Cart (Only if COD, for Online we clear after verification)
+        if (payment_method === 'COD') {
+            await connection.execute('DELETE FROM carts WHERE user_id = ?', [req.user.id]);
+        }
 
         await connection.commit();
-        res.status(201).json({ id: orderId, message: 'Order placed successfully' });
+        res.status(201).json({ 
+            message: 'Order created successfully', 
+            orderId,
+            razorpayOrder: razorpayOrder
+        });
     } catch (error) {
         await connection.rollback();
         console.error(error);

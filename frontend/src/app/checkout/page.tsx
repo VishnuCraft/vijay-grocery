@@ -22,6 +22,18 @@ const CheckoutPage = () => {
   const [discount, setDiscount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState('');
   const [couponMsg, setCouponMsg] = useState({ text: '', type: '' });
+  const [currentOrderId, setCurrentOrderId] = useState<number | null>(null);
+
+  useEffect(() => {
+    // Load Razorpay Script
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    document.body.appendChild(script);
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
 
   useEffect(() => {
     if (!loading && !user) router.push('/login?redirect=/checkout');
@@ -58,6 +70,86 @@ const CheckoutPage = () => {
     }
   };
 
+  const handleOnlinePayment = async (orderId: number, razorpayOrder: any) => {
+    const options = {
+      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_SbFMAsYMPH8Oau',
+      amount: razorpayOrder.amount,
+      currency: razorpayOrder.currency,
+      name: "Vijay Grocery",
+      description: "Grocery Order Payment",
+      order_id: razorpayOrder.id,
+      handler: async (response: any) => {
+        try {
+          const verifyRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/orders/verify`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${user?.token}`,
+            },
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              order_id: orderId
+            }),
+          });
+
+          if (verifyRes.ok) {
+            clearCart();
+            alert('Order placed and payment verified successfully!');
+            router.push('/dashboard');
+          } else {
+            alert('Payment verification failed. Please contact support.');
+          }
+        } catch (err) {
+          alert('Error verifying payment.');
+        }
+      },
+      modal: {
+        onDismiss: async () => {
+          setIsSubmitting(false);
+          await fetch(`${process.env.NEXT_PUBLIC_API_URL}/orders/log-payment`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${user?.token}`,
+            },
+            body: JSON.stringify({ order_id: orderId, status: 'cancelled' }),
+          });
+        }
+      },
+      prefill: {
+        name: user?.name,
+        email: user?.email,
+        contact: user?.phone
+      },
+      theme: {
+        color: "#27ae60"
+      }
+    };
+
+    const rzp = new (window as any).Razorpay(options);
+    
+    rzp.on('payment.failed', async (response: any) => {
+      setIsSubmitting(false);
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/orders/log-payment`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${user?.token}`,
+        },
+        body: JSON.stringify({ 
+          order_id: orderId, 
+          status: 'failed', 
+          error_data: response.error.description 
+        }),
+      });
+      alert(`Payment Failed: ${response.error.description}`);
+    });
+
+    rzp.open();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!address) return alert('Address is required');
@@ -78,6 +170,7 @@ const CheckoutPage = () => {
           Authorization: `Bearer ${user?.token}`,
         },
         body: JSON.stringify({
+          order_id: currentOrderId,
           address,
           payment_method: paymentMethod,
           total_price: cartTotal - discount,
@@ -89,12 +182,17 @@ const CheckoutPage = () => {
         }),
       });
 
+      const data = await res.json();
       if (res.ok) {
-        clearCart();
-        alert('Order placed successfully!');
-        router.push('/dashboard');
+        setCurrentOrderId(data.orderId);
+        if (paymentMethod === 'Online' && data.razorpayOrder) {
+          handleOnlinePayment(data.orderId, data.razorpayOrder);
+        } else {
+          clearCart();
+          alert('Order placed successfully!');
+          router.push('/dashboard');
+        }
       } else {
-        const data = await res.json();
         alert(data.message || 'Failed to place order');
       }
     } catch (err) {

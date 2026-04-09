@@ -82,6 +82,10 @@ CREATE TABLE IF NOT EXISTS orders (
     discount_amount DECIMAL(10, 2) DEFAULT 0,
     latitude DECIMAL(10, 8) DEFAULT NULL,
     longitude DECIMAL(11, 8) DEFAULT NULL,
+    razorpay_order_id VARCHAR(255) DEFAULT NULL,
+    razorpay_payment_id VARCHAR(255) DEFAULT NULL,
+    razorpay_signature VARCHAR(255) DEFAULT NULL,
+    payment_notes JSON DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

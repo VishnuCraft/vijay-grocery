@@ -117,7 +117,7 @@ const UserDashboard = () => {
                 <h2>Order History</h2>
                 {dataLoading ? <p>Loading orders...</p> : (
                   <div className="order-list">
-                    {orders.length === 0 ? <p>No orders yet.</p> : orders.map((order: any) => (
+                    {!Array.isArray(orders) || orders.length === 0 ? <p>No orders yet.</p> : orders.map((order: any) => (
                       <div key={order.id} className="order-group mb-1">
                         <div className="order-item-row">
                           <div className="order-main-info">
@@ -160,7 +160,7 @@ const UserDashboard = () => {
               <>
                 <h2>My Wishlist</h2>
                 <div className="grid grid-2">
-                  {wishlist.length === 0 ? <p>Your wishlist is empty.</p> : wishlist.map((item: any) => (
+                  {!Array.isArray(wishlist) || wishlist.length === 0 ? <p>Your wishlist is empty.</p> : wishlist.map((item: any) => (
                     <div key={item.id} className="wish-card">
                       <img src={item.image || '/placeholder.png'} alt={item.name} />
                       <div className="wish-info">
@@ -178,7 +178,7 @@ const UserDashboard = () => {
               <>
                 <h2>Recently Viewed</h2>
                 <div className="grid grid-2">
-                  {recentlyViewed.length === 0 ? <p>No recently viewed products.</p> : recentlyViewed.map((item: any) => (
+                  {!Array.isArray(recentlyViewed) || recentlyViewed.length === 0 ? <p>No recently viewed products.</p> : recentlyViewed.map((item: any) => (
                     <div key={item.id} className="wish-card">
                       <img src={item.image || '/placeholder.png'} alt={item.name} />
                       <div className="wish-info">
