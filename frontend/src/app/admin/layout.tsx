@@ -5,16 +5,20 @@ import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { admin, loading, logout } = useAuth();
+  const { admin, loading, logout, isImpersonating } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading && !admin && pathname !== '/admin/login') {
-      router.push('/admin/login');
+    if (!loading) {
+      if (!admin && pathname !== '/admin/login') {
+        router.push('/admin/login');
+      } else if (admin && isImpersonating && pathname !== '/admin/login') {
+        router.push('/');
+      }
     }
-  }, [admin, loading, pathname]);
+  }, [admin, loading, pathname, isImpersonating]);
 
   // Close sidebar on navigation
   useEffect(() => {
@@ -22,7 +26,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [pathname]);
 
   if (pathname === '/admin/login') return <>{children}</>;
-  if (loading || !admin) return <div className="admin-loading">Verifying Admin Access...</div>;
+  if (loading || !admin || (isImpersonating && pathname !== '/admin/login')) {
+    return <div className="admin-loading">Verifying Access...</div>;
+  }
 
   return (
     <div className="admin-panel">
@@ -41,6 +47,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin/categories" className={pathname === '/admin/categories' ? 'active' : ''}>Categories</Link>
           <Link href="/admin/products" className={pathname === '/admin/products' ? 'active' : ''}>Products</Link>
           <Link href="/admin/orders" className={pathname === '/admin/orders' ? 'active' : ''}>Orders</Link>
+          <Link href="/admin/users" className={pathname === '/admin/users' ? 'active' : ''}>Users</Link>
           <Link href="/admin/media" className={pathname === '/admin/media' ? 'active' : ''}>Media Gallery</Link>
           <Link href="/admin/coupons" className={pathname === '/admin/coupons' ? 'active' : ''}>Coupons</Link>
           <button onClick={logout} className="logout-btn">Logout</button>

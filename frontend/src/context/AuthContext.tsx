@@ -19,6 +19,9 @@ interface AuthContextType {
   adminLogin: (adminData: any) => void;
   logout: () => void;
   loading: boolean;
+  isImpersonating: boolean;
+  impersonateUser: (userData: User) => void;
+  stopImpersonating: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -26,14 +29,18 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [admin, setAdmin] = useState<any | null>(null);
+  const [isImpersonating, setIsImpersonating] = useState(false);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
     const savedAdmin = localStorage.getItem('admin');
+    const impersonating = localStorage.getItem('isImpersonating') === 'true';
+
     if (savedUser) setUser(JSON.parse(savedUser));
     if (savedAdmin) setAdmin(JSON.parse(savedAdmin));
+    setIsImpersonating(impersonating);
     setLoading(false);
   }, []);
 
@@ -52,13 +59,34 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = () => {
     setUser(null);
     setAdmin(null);
+    setIsImpersonating(false);
     localStorage.removeItem('user');
     localStorage.removeItem('admin');
+    localStorage.removeItem('isImpersonating');
     router.push('/login');
   };
 
+  const impersonateUser = (userData: User) => {
+    setIsImpersonating(true);
+    setUser(userData);
+    localStorage.setItem('user', JSON.stringify(userData));
+    localStorage.setItem('isImpersonating', 'true');
+    router.push('/');
+  };
+
+  const stopImpersonating = () => {
+    setIsImpersonating(false);
+    setUser(null);
+    localStorage.removeItem('user');
+    localStorage.removeItem('isImpersonating');
+    router.push('/admin/users');
+  };
+
   return (
-    <AuthContext.Provider value={{ user, admin, login, adminLogin, logout, loading }}>
+    <AuthContext.Provider value={{ 
+      user, admin, login, adminLogin, logout, loading, 
+      isImpersonating, impersonateUser, stopImpersonating 
+    }}>
       {children}
     </AuthContext.Provider>
   );

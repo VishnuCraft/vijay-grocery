@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const generateToken = require('../utils/generateToken');
 
 // @desc    Get dashboard stats
 // @route   GET /api/admin/stats
@@ -35,4 +36,34 @@ const getAllUsers = async (req, res) => {
     }
 };
 
-module.exports = { getStats, getAllUsers };
+
+// @desc    Switch to user account (Impersonation)
+// @route   POST /api/admin/switch-user/:id
+// @access  Private/Admin
+const switchUser = async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const [users] = await pool.execute('SELECT id, name, email, phone FROM users WHERE id = ?', [id]);
+        
+        if (users.length === 0) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        const user = users[0];
+        const token = generateToken(user.id);
+
+        res.json({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            token: token
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+module.exports = { getStats, getAllUsers, switchUser };

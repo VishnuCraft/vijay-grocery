@@ -1,6 +1,7 @@
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const pool = require('../config/db');
+const { sendOrderConfirmationEmail } = require('../utils/emailService');
 
 const razorpay = new Razorpay({
     key_id: process.env.RAZORPAY_KEY_ID,
@@ -33,6 +34,23 @@ const verifyPayment = async (req, res) => {
             const [order] = await pool.execute('SELECT user_id FROM orders WHERE id = ?', [order_id]);
             if (order.length > 0) {
                 await pool.execute('DELETE FROM carts WHERE user_id = ?', [order[0].user_id]);
+            }
+
+
+            // [NEW] Send Confirmation Email for Online Payment
+            try {
+                const [orders] = await pool.execute('SELECT * FROM orders WHERE id = ?', [order_id]);
+                const [itemsData] = await pool.execute(
+                    'SELECT oi.*, p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = ?',
+                    [order_id]
+                );
+                const [users] = await pool.execute('SELECT id, name, email FROM users WHERE id = ?', [order[0].user_id]);
+                
+                if (orders.length > 0 && users.length > 0) {
+                    await sendOrderConfirmationEmail(users[0], orders[0], itemsData);
+                }
+            } catch (emailErr) {
+                console.error('Failed to send Online payment email:', emailErr);
             }
 
             res.json({ message: 'Payment verified successfully' });

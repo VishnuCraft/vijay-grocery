@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const { razorpay } = require('./paymentController');
+const { sendOrderConfirmationEmail } = require('../utils/emailService');
 
 // @desc    Create new order
 // @route   POST /api/orders
@@ -79,7 +80,27 @@ const createOrder = async (req, res) => {
             await connection.execute('DELETE FROM carts WHERE user_id = ?', [req.user.id]);
         }
 
+
         await connection.commit();
+
+        // 4. Send Confirmation Email for COD
+        if (payment_method === 'COD') {
+            try {
+                // Fetch full order details for the email
+                const [orders] = await connection.execute('SELECT * FROM orders WHERE id = ?', [orderId]);
+                const [itemsData] = await connection.execute(
+                    'SELECT oi.*, p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = ?',
+                    [orderId]
+                );
+                if (orders.length > 0) {
+                    await sendOrderConfirmationEmail(req.user, orders[0], itemsData);
+                }
+            } catch (emailErr) {
+                console.error('Failed to send COD email:', emailErr);
+                // Don't fail the request if email fails
+            }
+        }
+
         res.status(201).json({ 
             message: 'Order created successfully', 
             orderId,
